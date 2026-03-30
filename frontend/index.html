@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINI CAIXA - ATM Virtual</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0c0c1e 0%, #1a1a3e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        .atm-container {
+            background: linear-gradient(180deg, #2d2d5a 0%, #1a1a3e 100%);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            border: 3px solid #3d3d7a;
+        }
+
+        .atm-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .atm-header h1 {
+            color: #00ff88;
+            font-size: 24px;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .atm-header p {
+            color: #888;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* Visor */
+        .visor {
+            background: #0a0a1a;
+            border: 3px solid #3d3d7a;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 180px;
+            box-shadow: inset 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .visor-content {
+            color: #00ff88;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 16px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .visor-content .title {
+            color: #fff;
+            font-weight: bold;
+            border-bottom: 1px dashed #3d3d7a;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .visor-content .error {
+            color: #ff6b6b;
+        }
+
+        .visor-content .success {
+            color: #00ff88;
+        }
+
+        /* Teclado */
+        .teclado {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .tecla {
+            width: 70px;
+            height: 60px;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .tecla:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .tecla-numero {
+            background: linear-gradient(180deg, #3d3d7a 0%, #2d2d5a 100%);
+            color: white;
+        }
+
+        .tecla-numero:hover {
+            background: linear-gradient(180deg, #4d4d8a 0%, #3d3d7a 100%);
+        }
+
+        .tecla-cancelar {
+            background: linear-gradient(180deg, #e94560 0%, #c73e54 100%);
+            color: white;
+            grid-row: span 1;
+        }
+
+        .tecla-cancelar:hover {
+            background: linear-gradient(180deg, #ff5577 0%, #e94560 100%);
+        }
+
+        .tecla-corrigir {
+            background: linear-gradient(180deg, #f9ca24 0%, #d4b020 100%);
+            color: #1a1a3e;
+        }
+
+        .tecla-corrigir:hover {
+            background: linear-gradient(180deg, #ffe066 0%, #f9ca24 100%);
+        }
+
+        .tecla-ok {
+            background: linear-gradient(180deg, #00b894 0%, #009975 100%);
+            color: white;
+        }
+
+        .tecla-ok:hover {
+            background: linear-gradient(180deg, #00d9a8 0%, #00b894 100%);
+        }
+
+        .tecla-voltar {
+            background: linear-gradient(180deg, #e17055 0%, #c45a3d 100%);
+            color: white;
+        }
+
+        .tecla-voltar:hover {
+            background: linear-gradient(180deg, #ff8a70 0%, #e17055 100%);
+        }
+
+        .tecla-vazia {
+            background: transparent;
+            cursor: default;
+            box-shadow: none;
+        }
+
+        /* Menu lateral */
+        .menu-lateral {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .menu-btn {
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .menu-btn-depositar {
+            background: #00b894;
+            color: white;
+        }
+
+        .menu-btn-sacar {
+            background: #e94560;
+            color: white;
+        }
+
+        .menu-btn-extrato {
+            background: #0984e3;
+            color: white;
+        }
+
+        .menu-btn-cadastrar {
+            background: #f9ca24;
+            color: #1a1a3e;
+        }
+
+        .menu-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Status */
+        .status-bar {
+            margin-top: 15px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #2d2d5a;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            text-align: center;
+            border: 2px solid #3d3d7a;
+        }
+
+        .modal-content h2 {
+            color: #00ff88;
+            margin-bottom: 15px;
+        }
+
+        .modal-content p {
+            color: #fff;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .modal-content .error {
+            color: #ff6b6b;
+        }
+
+        .modal-content .success {
+            color: #00ff88;
+        }
+
+        .modal-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #00b894;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .modal-btn:hover {
+            background: #00d9a8;
+        }
+    </style>
+</head>
+<body>
+    <div class="atm-container">
+        <div class="atm-header">
+            <h1>MINI CAIXA ATM</h1>
+            <p>Caixa Eletronico Virtual</p>
+        </div>
+
+        <div class="visor">
+            <div class="visor-content" id="visor">
+                <span class="title">BEM-VINDO AO CAIXA ELETRONICO</span>
+
+                [1] Depositar
+                [2] Sacar
+                [3] Extrato
+                [4] Cadastrar Cliente
+
+                Digite uma opcao ou use os botoes abaixo
+            </div>
+        </div>
+
+        <div class="teclado">
+            <!-- Linha 1 -->
+            <button class="tecla tecla-numero" onclick="digitar('1')">1</button>
+            <button class="tecla tecla-numero" onclick="digitar('2')">2</button>
+            <button class="tecla tecla-numero" onclick="digitar('3')">3</button>
+            <button class="tecla tecla-cancelar" onclick="cancelar()">CANCEL</button>
+
+            <!-- Linha 2 -->
+            <button class="tecla tecla-numero" onclick="digitar('4')">4</button>
+            <button class="tecla tecla-numero" onclick="digitar('5')">5</button>
+            <button class="tecla tecla-numero" onclick="digitar('6')">6</button>
+            <button class="tecla tecla-corrigir" onclick="corrigir()">CORRIGE</button>
+
+            <!-- Linha 3 -->
+            <button class="tecla tecla-numero" onclick="digitar('7')">7</button>
+            <button class="tecla tecla-numero" onclick="digitar('8')">8</button>
+            <button class="tecla tecla-numero" onclick="digitar('9')">9</button>
+            <button class="tecla tecla-ok" onclick="confirmar()">OK</button>
+
+            <!-- Linha 4 -->
+            <button class="tecla tecla-vazia"></button>
+            <button class="tecla tecla-numero" onclick="digitar('0')">0</button>
+            <button class="tecla tecla-vazia"></button>
+            <button class="tecla tecla-voltar" onclick="voltar()">< VOLTAR</button>
+        </div>
+
+        <div class="status-bar">
+            <span id="status">Sistema pronto</span>
+        </div>
+    </div>
+
+    <!-- Modal de Feedback -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <h2 id="modal-title">Mensagem</h2>
+            <p id="modal-message"></p>
+            <button class="modal-btn" onclick="fecharModal()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+
+        let telaAtual = 'menu';
+        let entradaAtual = '';
+        let clienteAtual = null;
+
+        // Elementos
+        const visor = document.getElementById('visor');
+        const status = document.getElementById('status');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+
+        // Funcoes de visor
+        function atualizarVisor(html) {
+            visor.innerHTML = html;
+        }
+
+        function limparEntrada() {
+            entradaAtual = '';
+        }
+
+        // Teclado
+        function digitar(valor) {
+            entradaAtual += valor;
+            atualizarVisor(`<span class="title">${getTituloTela()}</span>${getPromptTela()}<strong>${entradaAtual}</strong>`);
+        }
+
+        function corrigir() {
+            entradaAtual = entradaAtual.slice(0, -1);
+            atualizarVisor(`<span class="title">${getTituloTela()}</span>${getPromptTela()}<strong>${entradaAtual}</strong>`);
+        }
+
+        function cancelar() {
+            mostrarMenu();
+            status.textContent = 'Operacao cancelada';
+        }
+
+        function voltar() {
+            mostrarMenu();
+        }
+
+        function confirmar() {
+            switch (telaAtual) {
+                case 'menu':
+                    processarMenu();
+                    break;
+                case 'cadastro_nome':
+                    cadastrarCliente();
+                    break;
+                case 'cadastro_cpf':
+                    finalizarCadastro();
+                    break;
+                case 'deposito_cpf':
+                    selecionarClienteDeposito();
+                    break;
+                case 'deposito_valor':
+                    realizarDeposito();
+                    break;
+                case 'saque_cpf':
+                    selecionarClienteSaque();
+                    break;
+                case 'saque_valor':
+                    realizarSaque();
+                    break;
+                case 'extrato_cpf':
+                    mostrarExtrato();
+                    break;
+            }
+        }
+
+        // Tela
+        function getTituloTela() {
+            const titulos = {
+                'menu': 'BEM-VINDO AO CAIXA ELETRONICO',
+                'cadastro_nome': 'CADASTRO - NOME',
+                'cadastro_cpf': 'CADASTRO - CPF',
+                'deposito_cpf': 'DEPOSITO - CPF',
+                'deposito_valor': 'DEPOSITO - VALOR',
+                'saque_cpf': 'SAQUE - CPF',
+                'saque_valor': 'SAQUE - VALOR',
+                'extrato_cpf': 'EXTRATO - CPF'
+            };
+            return titulos[telaAtual] || '';
+        }
+
+        function getPromptTela() {
+            const prompts = {
+                'menu': '[1] Depositar  [2] Sacar\n[3] Extrato     [4] Cadastrar\n\nDigite uma opcao: ',
+                'cadastro_nome': 'Digite o nome do cliente:\n\n',
+                'cadastro_cpf': `Cadastro: ${clienteAtual?.nome || ''}\nDigite o CPF (11 numeros):\n\n`,
+                'deposito_cpf': 'Digite o CPF do cliente:\n\n',
+                'deposito_valor': '',
+                'saque_cpf': 'Digite o CPF do cliente:\n\n',
+                'saque_valor': '',
+                'extrato_cpf': 'Digite o CPF do cliente:\n\n'
+            };
+            return prompts[telaAtual] || '';
+        }
+
+        // Menu
+        function mostrarMenu() {
+            telaAtual = 'menu';
+            limparEntrada();
+            clienteAtual = null;
+            atualizarVisor(`
+                <span class="title">BEM-VINDO AO CAIXA ELETRONICO</span>
+                [1] Depositar  [2] Sacar
+                [3] Extrato     [4] Cadastrar Cliente
+
+                Digite uma opcao ou use os botoes abaixo
+            `);
+            status.textContent = 'Sistema pronto';
+        }
+
+        function processarMenu() {
+            const opcao = entradaAtual;
+            limparEntrada();
+
+            switch (opcao) {
+                case '1':
+                    telaAtual = 'deposito_cpf';
+                    atualizarVisor(`<span class="title">DEPOSITO</span>Digite o CPF do cliente:\n\n`);
+                    break;
+                case '2':
+                    telaAtual = 'saque_cpf';
+                    atualizarVisor(`<span class="title">SAQUE</span>Digite o CPF do cliente:\n\n`);
+                    break;
+                case '3':
+                    telaAtual = 'extrato_cpf';
+                    atualizarVisor(`<span class="title">EXTRATO</span>Digite o CPF do cliente:\n\n`);
+                    break;
+                case '4':
+                    telaAtual = 'cadastro_nome';
+                    atualizarVisor(`<span class="title">CADASTRO DE CLIENTE</span>Digite o nome do cliente:\n\n`);
+                    break;
+                default:
+                    mostrarModal('Erro', 'Opcao invalida!', true);
+                    break;
+            }
+        }
+
+        // Cadastro
+        async function cadastrarCliente() {
+            const nome = entradaAtual.trim();
+            if (nome.length < 2) {
+                mostrarModal('Erro', 'Nome deve ter pelo menos 2 caracteres!', true);
+                return;
+            }
+            clienteAtual = { nome };
+            telaAtual = 'cadastro_cpf';
+            limparEntrada();
+            atualizarVisor(`<span class="title">CADASTRO - CPF</span>Cadastro: ${nome}\nDigite o CPF (11 numeros):\n\n`);
+        }
+
+        async function finalizarCadastro() {
+            const cpf = entradaAtual.trim();
+            status.textContent = 'Cadastrando...';
+
+            try {
+                const response = await fetch(`${API_URL}/clientes`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nome: clienteAtual.nome, cpf })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    mostrarModal('Sucesso', `Cliente cadastrado!\n\nNome: ${data.cliente.nome}\nCPF: ${data.cliente.cpf}`);
+                    mostrarMenu();
+                } else {
+                    mostrarModal('Erro', data.erro || 'Erro ao cadastrar', true);
+                    mostrarMenu();
+                }
+            } catch (error) {
+                mostrarModal('Erro', 'Erro de conexao com o servidor!\nVerifique se o backend esta rodando.', true);
+                mostrarMenu();
+            }
+        }
+
+        // Deposito
+        async function selecionarClienteDeposito() {
+            const cpf = entradaAtual.trim();
+            status.textContent = 'Buscando cliente...';
+
+            try {
+                const response = await fetch(`${API_URL}/clientes/${cpf}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    clienteAtual = data;
+                    telaAtual = 'deposito_valor';
+                    limparEntrada();
+                    atualizarVisor(`<span class="title">DEPOSITO - VALOR</span>Cliente: ${data.nome}\nSaldo: R$ ${data.saldo.toFixed(2)}\n\nDigite o valor do deposito:\n\n`);
+                } else {
+                    mostrarModal('Erro', data.erro || 'Cliente nao encontrado', true);
+                    mostrarMenu();
+                }
+            } catch (error) {
+                mostrarModal('Erro', 'Erro de conexao com o servidor!', true);
+                mostrarMenu();
+            }
+        }
+
+        async function realizarDeposito() {
+            const valor = parseFloat(entradaAtual.replace(',', '.'));
+            if (isNaN(valor) || valor <= 0) {
+                mostrarModal('Erro', 'Valor invalido! Use apenas numeros positivos.', true);
+                return;
+            }
+
+            status.textContent = 'Processando deposito...';
+
+            try {
+                const response = await fetch(`${API_URL}/deposito`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cpf: clienteAtual.cpf, valor })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    mostrarModal('Sucesso', `Deposito realizado!\n\nValor: R$ ${data.valor.toFixed(2)}\nNovo saldo: R$ ${data.saldo_atual.toFixed(2)}`);
+                } else {
+                    mostrarModal('Erro', data.erro || 'Erro ao depositar', true);
+                }
+            } catch (error) {
+                mostrarModal('Erro', 'Erro de conexao com o servidor!', true);
+            }
+
+            mostrarMenu();
+        }
+
+        // Saque
+        async function selecionarClienteSaque() {
+            const cpf = entradaAtual.trim();
+            status.textContent = 'Buscando cliente...';
+
+            try {
+                const response = await fetch(`${API_URL}/clientes/${cpf}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    clienteAtual = data;
+                    telaAtual = 'saque_valor';
+                    limparEntrada();
+                    atualizarVisor(`<span class="title">SAQUE - VALOR</span>Cliente: ${data.nome}\nSaldo: R$ ${data.saldo.toFixed(2)}\nSaques hoje: ${data.saques_hoje}/3\n\nDigite o valor do saque:\n\n`);
+                } else {
+                    mostrarModal('Erro', data.erro || 'Cliente nao encontrado', true);
+                    mostrarMenu();
+                }
+            } catch (error) {
+                mostrarModal('Erro', 'Erro de conexao com o servidor!', true);
+                mostrarMenu();
+            }
+        }
+
+        async function realizarSaque() {
+            const valor = parseFloat(entradaAtual.replace(',', '.'));
+            if (isNaN(valor) || valor <= 0) {
+                mostrarModal('Erro', 'Valor invalido! Use apenas numeros positivos.', true);
+                return;
+            }
+
+            status.textContent = 'Processando saque...';
+
+            try {
+                const response = await fetch(`${API_URL}/saque`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cpf: clienteAtual.cpf, valor })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    mostrarModal('Sucesso', `Saque realizado!\n\nValor: R$ ${data.valor.toFixed(2)}\nNovo saldo: R$ ${data.saldo_atual.toFixed(2)}\nSaques restantes: ${data.saques_restantes}`);
+                } else {
+                    mostrarModal('Erro', data.erro || 'Erro ao sacar', true);
+                }
+            } catch (error) {
+                mostrarModal('Erro', 'Erro de conexao com o servidor!', true);
+            }
+
+            mostrarMenu();
+        }
+
+        // Extrato
+        async function mostrarExtrato() {
+            const cpf = entradaAtual.trim();
+            status.textContent = 'Buscando extrato...';
+
+            try {
+                const response = await fetch(`${API_URL}/extrato/${cpf}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    let extrato = `EXTRATO - ${data.cliente}\nCPF: ${data.cpf}\n${'='.repeat(30)}\n\n`;
+
+                    if (data.movimentacoes.length === 0) {
+                        extrato += 'Nenhuma movimentacao registrada.';
+                    } else {
+                        data.movimentacoes.forEach(mov => {
+                            const sinal = mov.tipo === 'SAQUE' ? '-' : '+';
+                            extrato += `${mov.data}\n`;
+                            extrato += `  ${mov.tipo}: ${sinal}R$ ${mov.valor.toFixed(2)}\n`;
+                            extrato += `  Saldo: R$ ${mov.saldo_apos.toFixed(2)}\n\n`;
+                        });
+                    }
+
+                    extrato += `${'='.repeat(30)}\n`;
+                    extrato += `SALDO ATUAL: R$ ${data.saldo_atual.toFixed(2)}`;
+
+                    mostrarModal('Extrato', extrato);
+                } else {
+                    mostrarModal('Erro', data.erro || 'Cliente nao encontrado', true);
+                }
+            } catch (error) {
+                mostrarModal('Erro', 'Erro de conexao com o servidor!', true);
+            }
+
+            mostrarMenu();
+        }
+
+        // Modal
+        function mostrarModal(titulo, mensagem, isError = false) {
+            modalTitle.textContent = titulo;
+            modalMessage.innerHTML = mensagem.replace(/\n/g, '<br>');
+            modalMessage.className = isError ? 'error' : 'success';
+            modal.classList.add('active');
+        }
+
+        function fecharModal() {
+            modal.classList.remove('active');
+            status.textContent = 'Sistema pronto';
+        }
+
+        // Inicializar
+        mostrarMenu();
+
+        // Teclado fisico
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+                digitar(e.key);
+            } else if (e.key === 'Enter') {
+                confirmar();
+            } else if (e.key === 'Backspace') {
+                corrigir();
+            } else if (e.key === 'Escape') {
+                cancelar();
+            }
+        });
+    </script>
+</body>
+</html>

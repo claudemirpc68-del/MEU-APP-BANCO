@@ -1,60 +1,105 @@
-# MEU-APP-BANCO
+# MINI CAIXA ATM
 
-Um projeto didático de simulação de caixa eletrônico (ATM) moderno, acessível via terminal (CLI), janela gráfica (Tkinter), e web browser (HTML/JS+Flask). Ideal para estudos de programação, portfólio e demonstração de habilidades em interfaces, modularização e boas práticas.
-## :rocket: Principais Funcionalidades
-- **Acesso via três interfaces:** Terminal, GUI (Tkinter) e Web (Flask).
-- Layout inspirado em ATMs reais: visor, teclado numérico, botões de ação, e feedback claro ao usuário.
-- Operações bancárias simuladas (extrato, saque, depósito, senha e limites configuráveis).
-- Validação e tratamento de erros em todas as interfaces.
-- Modularidade: lógica de negócios independente das interfaces (expansível para outras plataformas).
-- **Didático, seguro:** Sem movimentação real de dinheiro.
-## :computer: Tecnologias Utilizadas
-- Python 3
-- Tkinter (GUI)
-- Flask (Backend Web)
-- HTML5, CSS3, JavaScript (Frontend)
-- Estrutura de testes em Python
-## :gear: Como Executar
-### 1. Interface de Terminal (CLI)
+Um sistema de Caixa Eletrônico multi-interface inspirado em ATMs reais, com opções de interface em linha de comando (CLI), gráfica (GUI Tkinter) e Web (HTML/JS + Python Flask REST API).
+
+---
+
+## 🖥️ Funcionalidades
+
+- Cadastro de clientes com CPF e nome
+- Depósito, saque (com limite diário e por operação)
+- Extrato detalhado de movimentações
+- Validação e feedback para todas as operações
+- Interface CLI (terminal) simulando teclado ATM real
+- Interface GUI (Tkinter) com visual ATM para desktop
+- Interface WEB moderna acessível pelo navegador (HTML/CSS/JS)
+- Backend Python Flask RESTful API para operações bancárias
+- Pronta para experimentação, estudos e adaptações
+
+---
+
+## 🚀 Tecnologias Utilizadas
+
+- **Python 3.x**
+  - Lógica central do sistema, reuso entre CLI, GUI e backend
+- **Flask**
+  - API REST que interage com o frontend Web para operações (cadastro, saldo, saque, depósito, extrato)
+  - [Flask-CORS](https://flask-cors.readthedocs.io/en/latest/) para permitir integração via navegador/localhost
+- **Tkinter**
+  - Interface gráfica desktop que simula painel ATM com botões coloridos, teclas e visor
+- **HTML5, CSS3 e JavaScript**
+  - Criação da interface visual Web (ATM virtual), responsiva e intuitiva
+  - Comunicação frontend/backend via fetch/AJAX
+- **ANTIGRAVITY& e agentes AI**
+  - Suporte à automação, documentação, melhores práticas e geração de código inteligente durante o desenvolvimento
+- **Estrutura modular, seguindo orientações do SKILL.md**
+
+---
+
+## 📁 Estrutura do Projeto
+
+```
+MINI CAIXA/
+├── backend/
+│   └── app.py           # backend Flask REST API
+├── frontend/
+│   └── index.html       # interface web ATM
+├── src/
+│   ├── cli/
+│   │   └── main_cli.py  # CLI ATM (terminal)
+│   ├── gui/
+│   │   └── main_gui.py  # GUI Tkinter ATM
+├── tests/
+│   └── test_cases.py    # (roteiro para testes)
+├── SKILL.md             # Guia e padrões do projeto
+├── LICENSE              # Licença MIT
+└── README.md            # Este arquivo
+```
+
+---
+
+## ⚡ Como rodar o projeto
+
+### 1. Interface CLI (terminal)
 ```bash
 python src/cli/main_cli.py
-2. Interface Gráfica (Tkinter - GUI)
+```
+
+### 2. Interface GUI (Tkinter)
+```bash
 python src/gui/main_gui.py
-3. Interface Web (Flask)
+```
+
+### 3. Interface Web (HTML/JS + API Flask)
+
 No terminal:
+```bash
+pip install flask flask-cors
 cd backend
 python app.py
-Acesse: http://localhost:5000 (http://localhost:5000)  
-Edite/veja o frontend em frontend/index.html (faça deploy estático se desejar).
-:page_facing_up: Estrutura do Projeto
-project-root/
-│
-├── backend/           # Flask backend para web
-│   └── app.py
-│
-├── frontend/          # Página e scripts web
-│   └── index.html
-│
-├── src/
-│   ├── cli/           # Interface de terminal
-│   │   └── main_cli.py
-│   └── gui/           # Interface gráfica Tkinter
-│       └── main_gui.py
-│
-├── tests/             # Testes automáticos e exemplos
-│   └── test_cases.py
-│
-├── README.md
-├── LICENSE
-├── SKILL.md           # Especificação de boas práticas e inspiração
-└── ...
-:scroll: Créditos & Reconhecimentos
-Projeto pessoal de Claudemir Pedroso Cubas  
-LinkedIn (https://www.linkedin.com/in/claudemirpc68)  
-Inspirado pela didática do Prof. Guilherme  
-Com apoio criativo e organizacional do agente inteligente ANTIGRAVITY&  
-> Este projeto usa inteligência artificial para acelerar produção, validação de boas práticas, documentação e organização do código.
+```
+Em seguida, abra `frontend/index.html` no seu navegador.
+
 ---
-:page_with_curl: Licença
-MIT License — Livre para fins didáticos, profissionais e pessoais, apenas mantenha os créditos originais.
+
+## 📢 Observações
+
+- Este projeto é um **protótipo didático/científico**, livre para estudo e experimentação, NÃO devendo ser usado em situações reais de movimentação financeira.
+- Todos os dados são fictícios e processados apenas em memória (não há persistência real).
+- Siga sempre as orientações de interface e experiência presentes no SKILL.md para garantir usabilidade, acessibilidade e fidelidade ao conceito ATM.
+- Para publicação, RECOMENDA-SE manter os créditos do autor, do professor inspiração e menção à plataforma ANTIGRAVITY&.
+
+---
+
+## 👨‍💻 Créditos
+
+- Projeto científico/didático SEM FINS COMERCIAIS.
+- Desenvolvido por: [Claudemir Pedroso Cubas](https://www.linkedin.com/in/claudemir-pedroso-cubas-b43469226/)
+- Com o apoio dos agentes inteligentes da plataforma ANTIGRAVITY& — automação e criatividade via IA no desenvolvimento de soluções.
+- Inspiração/professor: Guilherme
+- Conceito e interface inspirados em ATM real.
+
+## 📄 Licença
+MIT License (consulte LICENSE para detalhes)
+
 ---
